@@ -1,0 +1,93 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --desk: #ece6d6; --paper: #fdfcf6; --line: #c6d8f0; --margin: #e88a8a; --ink: #2b3036; --muted: #6b7178;
+    --pen: #1f4fbf; --red: #d1373b; --green: #2e7d4f; --hl: #fff27a; --hlpink: #ffc9de; --hlgreen: #c8f2c2; --tape: #f3e5b8;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body { font-family: "Lexend", system-ui, sans-serif; background: var(--desk); color: var(--ink); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  h1, h2, h3, .hand { font-family: "Caveat", cursive; font-weight: 700; margin: 0; line-height: 1.05; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+  .muted { color: var(--muted); }
+  .pen { color: var(--pen); } .redpen { color: var(--red); }
+  mark { background: var(--hl); color: inherit; padding: 0 3px; }
+
+  /* Kertas bergaris dengan garis margin merah */
+  .sheet { background: var(--paper); border-radius: 4px; position: relative; padding: 22px 22px 22px 64px; box-shadow: 0 1px 0 #d8d0bb, 0 6px 0 -3px #f7f3e7, 0 7px 0 -3px #d8d0bb; }
+  .sheet::before { content: ''; position: absolute; top: 0; bottom: 0; left: 46px; border-left: 2px solid var(--margin); }
+  .sheet .holes { position: absolute; left: 14px; top: 26px; bottom: 26px; display: flex; flex-direction: column; justify-content: space-around; }
+  .sheet .holes i { width: 14px; height: 14px; border-radius: 50%; background: var(--desk); box-shadow: inset 0 1px 0 #cfc6ae; display: block; }
+  .ln { border-bottom: 1px solid var(--line); min-height: 32px; padding: 4px 0; }
+  .tape { position: absolute; top: -12px; left: 50%; width: 110px; height: 26px; margin-left: -55px; background: var(--tape); opacity: .9; transform: rotate(-3deg); }
+  .sticky { background: var(--hl); padding: 14px 16px; box-shadow: 0 2px 0 rgba(0, 0, 0, .08); transform: rotate(-1.5deg); }
+  .sticky:nth-child(2n) { background: var(--hlpink); transform: rotate(1.2deg); }
+  .sticky:nth-child(3n) { background: var(--hlgreen); transform: rotate(-.6deg); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 2px solid var(--ink); background: var(--ink); color: var(--paper); font-weight: 600; font-size: 15px; border-radius: 12px 14px 12px 15px; }
+  .btn:hover { background: var(--pen); border-color: var(--pen); }
+  .btn.blue { background: var(--pen); border-color: var(--pen); }
+  .btn.line { background: transparent; color: var(--ink); }
+  .btn.line:hover { background: var(--hl); }
+  .btn.sm { min-height: 34px; padding: 0 12px; font-size: 13px; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .ico { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  .input { width: 100%; min-height: 42px; padding: 6px 2px; border: 0; border-bottom: 2px solid var(--line); background: transparent; font-size: 16px; outline: none; border-radius: 0; color: var(--pen); }
+  .input:focus { border-bottom-color: var(--pen); }
+  textarea.input { min-height: 96px; resize: vertical; line-height: 32px; padding-top: 0; }
+  select.input { color: var(--ink); }
+  .field { display: block; }
+  .field > span { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .grid2 { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+
+  /* Lingkaran spidol */
+  .circ { display: inline-block; padding: 0 8px; border: 2px solid currentColor; border-radius: 50% 46% 52% 44% / 60% 50% 56% 48%; font-family: "Caveat"; font-weight: 700; font-size: 18px; line-height: 1.3; transform: rotate(-3deg); }
+  .circ.ok { color: var(--green); } .circ.no { color: var(--red); } .circ.wait { color: var(--pen); }
+  .pill { display: inline-block; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+  .pill.H { background: var(--hlgreen); } .pill.S { background: var(--hl); } .pill.I { background: #cfe2ff; } .pill.A { background: var(--hlpink); color: #8a1530; }
+
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) rotate(-1deg); z-index: 99; background: var(--hl); color: var(--ink); padding: 12px 18px; font-family: "Caveat"; font-weight: 700; font-size: 22px; display: none; max-width: calc(100% - 32px); box-shadow: 0 4px 0 rgba(0, 0, 0, .12); }
+  .toast.err { background: var(--hlpink); color: #8a1530; }
+  dialog { border: 0; border-radius: 4px; padding: 0; width: min(720px, calc(100% - 20px)); background: var(--paper); color: var(--ink); box-shadow: 0 10px 0 -4px #d8d0bb; }
+  dialog::backdrop { background: rgba(43, 48, 54, .55); }
+  .dhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 2px solid var(--margin); }
+  .dhead h3 { font-size: 30px; color: var(--pen); }
+  .dhead button { background: none; border: 0; padding: 4px; display: flex; }
+  .dbody { padding: 18px; display: grid; gap: 14px; max-height: 80vh; overflow-y: auto; }
+  @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } .sheet { padding: 18px 14px 18px 46px; } .sheet::before { left: 32px; } .sheet .holes { left: 8px; } .sheet .holes i { width: 11px; height: 11px; } }
+</style>
+<script>
+  function $(s, el) { return (el || document).querySelector(s); }
+  function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(msg, err) { var t = $('#toast'); if (!t) return; t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(function () { t.style.display = 'none'; }, 4200); }
+  function rpc(fn) { var a = [].slice.call(arguments, 1); return new Promise(function (ok, no) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(no); r[fn].apply(r, a); }); }
+  var BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], HARI_P = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  function tgl(t) { if (!t) return '-'; var p = t.slice(0, 10).split('-'); return +p[2] + ' ' + BULAN[+p[1] - 1] + ' ' + p[0]; }
+  function tglHari(t) { if (!t) return '-'; var p = t.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return HARI_P[d.getDay()] + ', ' + +p[2] + ' ' + BULAN[+p[1] - 1]; }
+  function lubang(n) { var h = '<div class="holes">'; for (var i = 0; i < (n || 4); i++) h += '<i></i>'; return h + '</div>'; }
+  function unduh(csv, nama) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = nama; a.click(); }
+  // Ikon garis (gaya Lucide)
+  var IK = {
+    book: '<svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+    pencil: '<svg class="ico" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>',
+    users: '<svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    clock: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+    check: '<svg class="ico" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+    x: '<svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    chart: '<svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>',
+    award: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></svg>',
+    left: '<svg class="ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+    right: '<svg class="ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
+    alert: '<svg class="ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>',
+    msg: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    dl: '<svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
+    key: '<svg class="ico" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg>'
+  };
+</script>

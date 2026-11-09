@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    .login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login .sheet { width: min(440px, 100%); }
+    .login h1 { font-size: 54px; color: var(--pen); }
+    header { padding: 20px 0 6px; }
+    header .wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+    header h1 { font-size: clamp(34px, 5vw, 50px); }
+    header h1 u { text-decoration-color: var(--red); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+    .who { text-align: right; font-size: 14px; }
+    .who b { display: block; font-size: 16px; }
+    nav.tabs { display: flex; gap: 0; margin: 16px 0 0; overflow-x: auto; }
+    nav.tabs button { border: 0; background: #e2dac6; padding: 10px 18px 8px; border-radius: 12px 12px 0 0; margin-right: 4px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
+    nav.tabs button.on { background: var(--paper); color: var(--pen); }
+    .pane { display: none; }
+    .pane.on { display: block; }
+    .pane > .sheet { border-top-left-radius: 0; margin-bottom: 40px; }
+    .stickies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 4px 0 24px; }
+    .sticky b { display: block; font-family: "Caveat"; font-size: 40px; line-height: 1; }
+    .sticky span { font-size: 13px; }
+    .daynav { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+    .daynav h2 { font-size: 40px; color: var(--pen); margin-right: auto; }
+    .daynav button.nav { border: 2px solid var(--ink); background: transparent; border-radius: 50%; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; padding: 0; }
+    .slot { display: grid; grid-template-columns: 110px 1fr auto; gap: 14px; align-items: center; border-bottom: 1px solid var(--line); padding: 12px 0; }
+    .slot .jam { font-family: "Caveat"; font-size: 26px; color: var(--red); line-height: 1; }
+    .slot .jam small { display: block; font-family: "Lexend"; font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .slot .kls { font-size: 17px; font-weight: 600; }
+    .slot .mat { font-family: "Caveat"; font-size: 22px; color: var(--pen); line-height: 1.1; }
+    .kosong { font-family: "Caveat"; font-size: 26px; color: var(--muted); padding: 30px 0; }
+    .todo { margin-top: 28px; }
+    .todo h3 { font-size: 30px; color: var(--red); }
+    .todo .ln { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .riw .ln { display: grid; grid-template-columns: 120px 90px 1fr auto; gap: 12px; align-items: center; font-size: 14px; }
+    /* Absen */
+    .absbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .abs { border-top: 1px solid var(--line); }
+    .ar { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; border-bottom: 1px solid var(--line); min-height: 44px; }
+    .ar .no { color: var(--red); font-family: "Caveat"; font-size: 20px; text-align: right; }
+    .ar .nm { font-size: 15px; }
+    .ar .nm small { color: var(--muted); }
+    .tog { display: flex; gap: 4px; }
+    .tog button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: transparent; font-family: "Caveat"; font-weight: 700; font-size: 19px; padding: 0; color: var(--muted); }
+    .tog button.on.H { border-color: var(--green); color: var(--green); background: var(--hlgreen); }
+    .tog button.on.S { border-color: #b08900; color: #6b5300; background: var(--hl); }
+    .tog button.on.I { border-color: var(--pen); color: var(--pen); background: #dbe7ff; }
+    .tog button.on.A { border-color: var(--red); color: var(--red); background: var(--hlpink); }
+    .sum { font-family: "Caveat"; font-size: 22px; }
+    @media (max-width: 600px) { .absbar h3 { width: 100%; } }
+    /* Nilai & rekap */
+    .pilih { display: grid; grid-template-columns: 1.2fr 1fr 1.5fr auto; gap: 16px; align-items: end; margin-bottom: 18px; }
+    .nr { display: grid; grid-template-columns: 32px 1fr 110px; gap: 10px; align-items: center; border-bottom: 1px solid var(--line); min-height: 44px; }
+    .nr .input { text-align: center; font-family: "Caveat"; font-size: 24px; font-weight: 700; border-bottom-width: 1px; min-height: 36px; }
+    .nr .input.low { color: var(--red); }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .tbl th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 2px solid var(--margin); padding: 6px; }
+    .tbl td { border-bottom: 1px solid var(--line); padding: 7px 6px; }
+    .tbl td.n { font-family: "Caveat"; font-size: 21px; font-weight: 700; color: var(--pen); }
+    .tbl td.n.low { color: var(--red); }
+    .tblwrap { overflow-x: auto; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 14px; }
+    .chips button { border: 1px dashed var(--muted); background: transparent; border-radius: 20px; padding: 2px 12px; font-size: 13px; }
+    @media (max-width: 760px) {
+      .stickies { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+      .sticky { padding: 10px; } .sticky b { font-size: 30px; } .sticky span { font-size: 11px; }
+      .slot { grid-template-columns: 74px 1fr; }
+      .slot .act { grid-column: 1 / -1; }
+      .pilih { grid-template-columns: 1fr 1fr; }
+      .pilih .field:nth-child(3) { grid-column: 1 / -1; }
+      .riw .ln { grid-template-columns: 1fr auto; }
+      .riw .ln .x { display: none; }
+      .who { text-align: left; }
+      .tog button { width: 31px; height: 31px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="vLogin" class="login">
+    <form class="sheet" id="fLogin"><div class="tape"></div><div id="hl1"></div>
+      <h1>Jurnal Guru</h1>
+      <div class="ln muted" id="nmSekolah">Masuk dengan NIP dan PIN</div>
+      <label class="field" style="margin-top:14px"><span>NIP</span><input class="input" name="nip" inputmode="numeric" required autocomplete="username"></label>
+      <label class="field" style="margin-top:10px"><span>PIN</span><input class="input" name="pin" type="password" inputmode="numeric" maxlength="6" required autocomplete="current-password"></label>
+      <button class="btn blue" id="btnLogin" style="margin-top:18px;width:100%">Buka buku jurnal</button>
+    </form>
+  </div>
+
+  <div id="vApp" hidden>
+    <header><div class="wrap">
+      <div><div class="muted" id="hSekolah"></div><h1>Jurnal <u>Mengajar</u></h1></div>
+      <div class="who"><b id="hNama"></b><span id="hMapel" class="muted"></span><br><button class="btn line sm" id="btnPin" style="margin-top:6px">Ganti PIN</button> <button class="btn line sm" id="btnKeluar" style="margin-top:6px">Keluar</button></div>
+    </div></header>
+    <div class="wrap">
+      <nav class="tabs" id="tabs">
+        <button data-t="hari" class="on" data-i="book">Hari ini</button>
+        <button data-t="nilai" data-i="pencil">Input nilai</button>
+        <button data-t="rekap" data-i="chart">Rekap kelas</button>
+        <button data-t="riwayat" data-i="clock">Riwayat</button>
+      </nav>
+
+      <section class="pane on" id="p-hari"><div class="sheet" id="shHari"></div></section>
+      <section class="pane" id="p-nilai"><div class="sheet">
+        <div class="pilih">
+          <label class="field"><span>Kelas &amp; mapel</span><select class="input" id="nKm"></select></label>
+          <label class="field"><span>Jenis</span><select class="input" id="nJenis"></select></label>
+          <label class="field"><span>Judul penilaian</span><input class="input" id="nJudul" placeholder="Tugas 3: Teks prosedur" maxlength="60"></label>
+          <button class="btn line" id="btnMuatNilai">Buka lembar</button>
+        </div>
+        <div class="chips" id="nDaftar"></div>
+        <div id="lembar"></div>
+      </div></section>
+      <section class="pane" id="p-rekap"><div class="sheet">
+        <div class="pilih" style="grid-template-columns:1fr auto"><label class="field"><span>Kelas &amp; mapel</span><select class="input" id="rKm"></select></label><button class="btn line" id="btnRekap">Tampilkan</button></div>
+        <div id="rekap"></div>
+      </div></section>
+      <section class="pane" id="p-riwayat"><div class="sheet riw" id="riwayat"></div></section>
+    </div>
+  </div>
+
+  <dialog id="dJurnal">
+    <div class="dhead"><h3 id="djJudul">Jurnal</h3><button type="button" onclick="this.closest('dialog').close()" aria-label="Tutup"></button></div>
+    <form class="dbody" id="fJurnal">
+      <div class="muted" id="djInfo"></div>
+      <label class="field"><span>Materi / KD yang diajarkan</span><input class="input" name="materi" required maxlength="200"></label>
+      <label class="field"><span>Kegiatan pembelajaran</span><textarea class="input" name="kegiatan" maxlength="600" placeholder="Apersepsi, diskusi kelompok, presentasi..."></textarea></label>
+      <label class="field"><span>Catatan (opsional)</span><input class="input" name="catatan" maxlength="400" placeholder="Siswa yang perlu perhatian, kendala, dll."></label>
+      <div class="absbar"><h3 style="font-size:28px">Absensi siswa</h3><span class="sum" id="absSum"></span><button type="button" class="btn line sm" id="btnSemuaH">Semua hadir</button></div>
+      <div class="muted" style="font-size:12px">Ketuk H / S / I / A. Siswa yang tidak hadir di jam sebelumnya hari ini sudah ditandai otomatis.</div>
+      <div class="abs" id="abs"></div>
+      <button class="btn blue" id="btnSimpanJ">Simpan jurnal</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    var TOK = null, B = null, TGL = '', F = null, ABS = {};
+    try { TOK = sessionStorage.getItem('tok_jurnal'); } catch (e) {}
+    $$('#tabs button').forEach(function (b) { b.insertAdjacentHTML('afterbegin', IK[b.dataset.i]); });
+    $$('dialog .dhead button').forEach(function (b) { b.innerHTML = IK.x; });
+    $$('.sheet').forEach(function (s) { s.insertAdjacentHTML('afterbegin', lubang(5)); });
+
+    $('#fLogin').addEventListener('submit', function (e) {
+      e.preventDefault(); var b = $('#btnLogin'); b.disabled = true;
+      rpc('masukGuru', e.target.nip.value, e.target.pin.value).then(function (t) { TOK = t; try { sessionStorage.setItem('tok_jurnal', t); } catch (x) {} e.target.reset(); return muat(); })
+        .catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
+    });
+    function keluar() { TOK = null; try { sessionStorage.removeItem('tok_jurnal'); } catch (x) {} $('#vApp').hidden = true; $('#vLogin').hidden = false; }
+    $('#btnKeluar').onclick = keluar;
+    function gagal(e) { toast(e.message, true); if (/Sesi/.test(e.message)) keluar(); }
+    $('#btnPin').onclick = function () {
+      var lama = prompt('PIN lama:'); if (!lama) return; var baru = prompt('PIN baru (4-6 angka):'); if (!baru) return;
+      rpc('gantiPin', TOK, lama, baru).then(function (t) { TOK = t; try { sessionStorage.setItem('tok_jurnal', t); } catch (x) {} toast('PIN diganti. Perangkat lain otomatis keluar.'); }).catch(gagal);
+    };
+
+    function muat(tgl) {
+      return rpc('getBeranda', TOK, tgl || TGL).then(function (d) {
+        B = d; TGL = d.tanggal; $('#vLogin').hidden = true; $('#vApp').hidden = false;
+        $('#hSekolah').textContent = d.sekolah + ' · TA ' + d.ta + ' · Semester ' + d.semester; $('#hNama').textContent = d.guru.nama; $('#hMapel').textContent = d.guru.mapel;
+        hariIni(); riwayat();
+        var opsi = d.ajar.map(function (a) { return '<option value="' + esc(a.kelas + '|' + a.mapel) + '">' + esc(a.kelas) + ' · ' + esc(a.mapel) + '</option>'; }).join('');
+        ['#nKm', '#rKm'].forEach(function (s) { var v = $(s).value; $(s).innerHTML = opsi; if (v) $(s).value = v; });
+        if (!$('#nJenis').options.length) $('#nJenis').innerHTML = d.jenis.map(function (j) { return '<option>' + j + '</option>'; }).join('');
+      }).catch(gagal);
+    }
+
+    function hariIni() {
+      var d = B, isi = d.slot.filter(function (s) { return s.jurnal; }).length;
+      var h = '<div class="stickies"><div class="sticky"><b>' + isi + '/' + d.slot.length + '</b><span>jurnal ' + (d.tanggal === d.hariIni ? 'hari ini' : 'tanggal ini') + '</span></div><div class="sticky"><b>' + d.angka.jurnalMinggu + '</b><span>jurnal minggu ini</span></div><div class="sticky"><b>' + d.belum.length + '</b><span>belum diisi (3 hari)</span></div></div>' +
+        '<div class="daynav"><h2>' + esc(tglHari(d.tanggal)) + '</h2><button class="nav" id="prev" aria-label="Sebelumnya">' + IK.left + '</button><button class="nav" id="next" aria-label="Berikutnya"' + (d.tanggal >= d.hariIni ? ' disabled style="opacity:.3"' : '') + '>' + IK.right + '</button>' + (d.tanggal !== d.hariIni ? '<button class="btn line sm" id="today">Hari ini</button>' : '') + '</div>';
+      h += d.slot.length ? d.slot.map(function (s) {
+        return '<div class="slot"><div class="jam">Jam ' + esc(s.jam) + '<small>' + esc(s.waktu) + '</small></div><div><div class="kls">' + esc(s.kelas) + ' · ' + esc(s.mapel) + ' <span class="muted" style="font-weight:400;font-size:13px">' + s.siswa + ' siswa</span></div>' +
+          (s.jurnal ? '<div class="mat">' + esc(s.jurnal.materi) + '</div>' : '<div class="muted" style="font-size:13px">belum ada catatan</div>') + '</div>' +
+          '<div class="act">' + (s.jurnal ? '<span class="circ ok">hadir ' + s.jurnal.hadir + '/' + s.siswa + '</span> <button class="btn line sm" data-isi="' + esc(s.kelas) + '|' + esc(s.jam) + '|' + esc(d.tanggal) + '">Ubah</button>' : '<button class="btn sm" data-isi="' + esc(s.kelas) + '|' + esc(s.jam) + '|' + esc(d.tanggal) + '">' + IK.pencil + 'Isi jurnal</button>') + '</div></div>';
+      }).join('') : '<div class="kosong">Tidak ada jadwal mengajar di hari ini. Selamat beristirahat!</div>';
+      if (d.belum.length) h += '<div class="todo"><h3>Belum diisi</h3>' + d.belum.map(function (b) { return '<div class="ln"><span><b>' + esc(tglHari(b.tanggal)) + '</b> · jam ' + esc(b.jam) + ' · ' + esc(b.kelas) + ' ' + esc(b.mapel) + '</span><button class="btn line sm" data-isi="' + esc(b.kelas) + '|' + esc(b.jam) + '|' + esc(b.tanggal) + '">Isi sekarang</button></div>'; }).join('') + '</div>';
+      $('#shHari').innerHTML = lubang(5) + h;
+      $('#prev').onclick = function () { geser(-1); }; if (!$('#next').disabled) $('#next').onclick = function () { geser(1); };
+      if ($('#today')) $('#today').onclick = function () { muat(B.hariIni); };
+    }
+    function geser(n) { var p = TGL.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2] + n); muat(d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2)); }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-isi]'); if (!b) return;
+      var p = b.dataset.isi.split('|'); bukaJurnal(p[2], p[0], p[1]);
+    });
+
+    function bukaJurnal(tanggal, kelas, jam) {
+      rpc('getFormJurnal', TOK, tanggal, kelas, jam).then(function (f) {
+        F = f; ABS = {};
+        $('#djJudul').textContent = f.kelas + ' · ' + f.mapel;
+        $('#djInfo').textContent = tglHari(f.tanggal) + ' · jam ke-' + f.jam + ' (' + f.waktu + ')';
+        var fm = $('#fJurnal'); fm.materi.value = f.jurnal ? f.jurnal.materi : ''; fm.kegiatan.value = f.jurnal ? f.jurnal.kegiatan : ''; fm.catatan.value = f.jurnal ? f.jurnal.catatan : '';
+        f.siswa.forEach(function (s) { ABS[s.nis] = s.status; });
+        gambarAbsen(); $('#dJurnal').showModal();
+      }).catch(gagal);
+    }
+    function gambarAbsen() {
+      $('#abs').innerHTML = F.siswa.map(function (s, i) {
+        return '<div class="ar"><span class="no">' + (i + 1) + '</span><span class="nm">' + esc(s.nama) + ' <small>' + esc(s.jk) + (s.dariJamLain ? ' · dari jam sebelumnya' : '') + '</small></span><span class="tog" data-nis="' + esc(s.nis) + '">' +
+          ['H', 'S', 'I', 'A'].map(function (k) { return '<button type="button" class="' + k + (ABS[s.nis] === k ? ' on' : '') + '" data-v="' + k + '">' + k + '</button>'; }).join('') + '</span></div>';
+      }).join('');
+      var c = { H: 0, S: 0, I: 0, A: 0 }; Object.keys(ABS).forEach(function (k) { c[ABS[k]]++; });
+      $('#absSum').innerHTML = '<span class="pen">H ' + c.H + '</span> · S ' + c.S + ' · I ' + c.I + ' · <span class="redpen">A ' + c.A + '</span>';
+    }
+    $('#abs').addEventListener('click', function (e) { var b = e.target.closest('button[data-v]'); if (!b) return; ABS[b.parentNode.dataset.nis] = b.dataset.v; gambarAbsen(); });
+    $('#btnSemuaH').onclick = function () { Object.keys(ABS).forEach(function (k) { ABS[k] = 'H'; }); gambarAbsen(); };
+    $('#fJurnal').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target, b = $('#btnSimpanJ'); b.disabled = true;
+      rpc('simpanJurnal', TOK, { tanggal: F.tanggal, kelas: F.kelas, jam: F.jam, materi: f.materi.value, kegiatan: f.kegiatan.value, catatan: f.catatan.value, absen: ABS }).then(function (r) {
+        $('#dJurnal').close(); toast((r.edit ? 'Jurnal diperbarui. ' : 'Jurnal tersimpan. ') + 'Hadir ' + r.hadir + '/' + r.total + (r.alpa ? ', alpa ' + r.alpa : '') + '.'); muat();
+      }).catch(gagal).then(function () { b.disabled = false; });
+    });
+
+    // ---------- Nilai ----------
+    function bukaLembar(judul, jenis) {
+      var km = $('#nKm').value.split('|'); if (jenis) $('#nJenis').value = jenis; if (judul != null) $('#nJudul').value = judul;
+      rpc('getLembarNilai', TOK, km[0], km[1], $('#nJenis').value, $('#nJudul').value.trim()).then(function (L) {
+        $('#nDaftar').innerHTML = L.penilaian.length ? '<span class="muted" style="font-size:13px">Penilaian tersimpan:</span>' + L.penilaian.map(function (p) { return '<button data-j="' + esc(p.judul) + '" data-k="' + esc(p.jenis) + '">' + esc(p.jenis) + ' · ' + esc(p.judul) + '</button>'; }).join('') : '';
+        if (!$('#nJudul').value.trim()) { $('#lembar').innerHTML = '<div class="kosong">Tulis judul penilaian baru, atau pilih yang sudah ada di atas.</div>'; return; }
+        $('#lembar').innerHTML = '<h3 style="font-size:30px;color:var(--pen);margin:6px 0">' + esc(L.jenis) + ': ' + esc(L.judul) + '</h3><div class="muted" style="font-size:13px;margin-bottom:6px">KKM ' + B.kkm + '. Kosongkan jika siswa belum mengumpulkan.</div>' +
+          L.siswa.map(function (s, i) { return '<div class="nr"><span class="hand" style="color:var(--red);font-size:20px;text-align:right">' + (i + 1) + '</span><span>' + esc(s.nama) + '</span><input class="input nilai' + (s.nilai !== '' && s.nilai < B.kkm ? ' low' : '') + '" data-nis="' + esc(s.nis) + '" value="' + esc(s.nilai) + '" inputmode="decimal"></div>'; }).join('') +
+          '<div style="display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap"><button class="btn blue" id="btnSimpanN">Simpan nilai</button><span class="sum" id="nSum"></span></div>';
+        $$('.nilai').forEach(function (i) { i.oninput = function () { var v = Number(i.value.replace(',', '.')); i.classList.toggle('low', i.value !== '' && v < B.kkm); ringkasN(); }; });
+        ringkasN();
+        $('#btnSimpanN').onclick = function () {
+          var nilai = {}; $$('.nilai').forEach(function (i) { nilai[i.dataset.nis] = i.value; });
+          rpc('simpanNilai', TOK, { kelas: L.kelas, mapel: L.mapel, jenis: $('#nJenis').value, judul: $('#nJudul').value, nilai: nilai }).then(function (r) { toast(r.jumlah + ' nilai tersimpan. Rata-rata ' + String(r.rata).replace('.', ',') + ', tuntas ' + r.tuntas + '.'); bukaLembar(); }).catch(gagal);
+        };
+      }).catch(gagal);
+    }
+    function ringkasN() { var v = $$('.nilai').map(function (i) { return i.value === '' ? null : Number(i.value.replace(',', '.')); }).filter(function (x) { return x != null && !isNaN(x); }); $('#nSum').textContent = v.length ? 'terisi ' + v.length + ' · rata-rata ' + String(Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length * 10) / 10).replace('.', ',') : ''; }
+    $('#btnMuatNilai').onclick = function () { bukaLembar(); };
+    $('#nKm').onchange = function () { $('#nJudul').value = ''; bukaLembar(); };
+    $('#nDaftar').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) bukaLembar(b.dataset.j, b.dataset.k); });
+
+    // ---------- Rekap ----------
+    function rekap() {
+      var km = $('#rKm').value.split('|');
+      rpc('getRekap', TOK, km[0], km[1]).then(function (R) {
+        var tuntas = R.siswa.filter(function (s) { return s.tuntas; }).length, ada = R.siswa.filter(function (s) { return s.akhir != null; }).length;
+        $('#rekap').innerHTML = '<div class="stickies"><div class="sticky"><b>' + R.pertemuan + '</b><span>pertemuan tercatat</span></div><div class="sticky"><b>' + tuntas + '/' + ada + '</b><span>tuntas KKM ' + R.kkm + '</span></div><div class="sticky"><b>' + Object.keys(R.bobot).map(function (k) { return R.bobot[k]; }).join('/') + '</b><span>bobot ' + Object.keys(R.bobot).join('/') + '</span></div></div>' +
+          '<div class="tblwrap"><table class="tbl"><tr><th>#</th><th>Nama</th><th>H</th><th>S</th><th>I</th><th>A</th><th>%</th>' + Object.keys(R.bobot).map(function (k) { return '<th>' + k + '</th>'; }).join('') + '<th>Akhir</th><th></th></tr>' +
+          R.siswa.map(function (s, i) {
+            return '<tr><td class="muted">' + (i + 1) + '</td><td>' + esc(s.nama) + '</td><td>' + s.hadir.H + '</td><td>' + s.hadir.S + '</td><td>' + s.hadir.I + '</td><td' + (s.hadir.A >= 2 ? ' class="redpen" style="font-weight:700"' : '') + '>' + s.hadir.A + '</td><td>' + (s.persen == null ? '-' : s.persen) + '</td>' +
+              Object.keys(R.bobot).map(function (k) { var v = s.nilai[k]; return '<td class="n' + (v != null && v < R.kkm ? ' low' : '') + '">' + (v == null ? '' : String(v).replace('.', ',')) + '</td>'; }).join('') +
+              '<td class="n' + (s.akhir != null && s.akhir < R.kkm ? ' low' : '') + '">' + (s.akhir == null ? '-' : String(s.akhir).replace('.', ',')) + '</td><td>' + (s.tuntas == null ? '' : s.tuntas ? '<span class="circ ok" style="font-size:15px">tuntas</span>' : '<span class="circ no" style="font-size:15px">remedial</span>') + '</td></tr>';
+          }).join('') + '</table></div>';
+      }).catch(gagal);
+    }
+    $('#btnRekap').onclick = rekap; $('#rKm').onchange = rekap;
+
+    function riwayat() {
+      $('#riwayat').innerHTML = lubang(5) + '<h2 style="font-size:40px;color:var(--pen);margin-bottom:8px">Riwayat jurnal</h2><div class="muted" style="margin-bottom:8px">' + B.angka.jurnalTotal + ' jurnal sudah ditulis semester ini.</div>' + (B.riwayat.length ? B.riwayat.map(function (r) {
+        return '<div class="ln"><span><b>' + esc(tglHari(r.tanggal)) + '</b></span><span class="x muted">jam ' + esc(r.jam) + '</span><span><b>' + esc(r.kelas) + '</b> ' + esc(r.mapel) + ' · <span class="hand pen" style="font-size:20px">' + esc(r.materi) + '</span></span><span class="pill H">' + r.hadir + ' hadir</span></div>';
+      }).join('') : '<div class="kosong">Belum ada jurnal.</div>');
+    }
+
+    $('#tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      $$('#tabs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $$('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'p-' + b.dataset.t); });
+      if (b.dataset.t === 'nilai' && !$('#lembar').innerHTML) bukaLembar();
+      if (b.dataset.t === 'rekap' && !$('#rekap').innerHTML) rekap();
+    });
+
+    if (TOK) muat();
+  </script>
+</body>
+</html>

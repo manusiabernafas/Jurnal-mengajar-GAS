@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    .login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login .sheet { width: min(440px, 100%); }
+    header { padding: 20px 0 10px; }
+    header .wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+    header h1 { font-size: clamp(34px, 5vw, 50px); color: var(--pen); }
+    .per { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+    .per .field { width: 170px; }
+    .stickies { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin: 14px 0 26px; }
+    .sticky b { display: block; font-family: "Caveat"; font-size: 46px; line-height: 1; }
+    .sticky span { font-size: 13px; }
+    .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 26px; align-items: start; }
+    .sheet { margin-bottom: 26px; }
+    .sheet h2 { font-size: 36px; color: var(--pen); margin-bottom: 6px; }
+    .gr { display: grid; grid-template-columns: 1fr 140px 50px; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); min-height: 50px; }
+    .gr .nm b { display: block; font-size: 15px; }
+    .gr .nm small { color: var(--muted); }
+    .bar { height: 14px; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; background: #fff; }
+    .bar i { display: block; height: 100%; background: var(--hlgreen); border-right: 2px solid var(--ink); }
+    .bar i.mid { background: var(--hl); } .bar i.low { background: var(--hlpink); }
+    .pct { font-family: "Caveat"; font-weight: 700; font-size: 24px; text-align: right; }
+    .ln.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .kel { border-bottom: 1px solid var(--line); padding: 8px 0; }
+    .kel .t { display: flex; justify-content: space-between; align-items: baseline; }
+    .kel .t b { font-size: 18px; }
+    .kel .who { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .jr { border-bottom: 1px solid var(--line); padding: 8px 0; display: grid; grid-template-columns: 110px 1fr; gap: 10px; font-size: 14px; }
+    .jr .m { font-family: "Caveat"; font-size: 21px; color: var(--pen); line-height: 1.1; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .tbl th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 2px solid var(--margin); padding: 6px; }
+    .tbl td { border-bottom: 1px solid var(--line); padding: 7px 6px; }
+    .tbl td.n { font-family: "Caveat"; font-size: 21px; font-weight: 700; color: var(--pen); }
+    .tbl td.n.low { color: var(--red); }
+    .tblwrap { overflow-x: auto; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .stickies { grid-template-columns: 1fr 1fr; } .gr { grid-template-columns: 1fr 90px 44px; } }
+  </style>
+</head>
+<body>
+  <div id="vLogin" class="login">
+    <form class="sheet" id="fLogin"><div class="tape"></div>
+      <h1 style="font-size:50px;color:var(--pen)">Ruang Kepala Sekolah</h1>
+      <div class="ln muted">Pantau jurnal, kehadiran, dan nilai.</div>
+      <label class="field" style="margin-top:14px"><span>Password</span><input class="input" type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn blue" id="btnLogin" style="margin-top:18px;width:100%">Masuk</button>
+    </form>
+  </div>
+
+  <div id="vApp" hidden>
+    <header><div class="wrap">
+      <div><div class="muted" id="hSek"></div><h1>Buku Pantau</h1></div>
+      <div class="per">
+        <label class="field"><span>Dari</span><input class="input" type="date" id="dari"></label>
+        <label class="field"><span>Sampai</span><input class="input" type="date" id="sampai"></label>
+        <button class="btn line" id="btnMuat">Terapkan</button>
+        <button class="btn line" id="btnCsv"><span id="icDl"></span>Jurnal CSV</button>
+        <a class="btn line sm" href="<?= urlApp ?>" target="_blank">Aplikasi guru</a>
+        <button class="btn line sm" id="btnKeluar">Keluar</button>
+      </div>
+    </div></header>
+    <div class="wrap">
+      <div class="stickies" id="stats"></div>
+      <div class="grid">
+        <div>
+          <div class="sheet" id="shBelum"></div>
+          <div class="sheet" id="shGuru"></div>
+          <div class="sheet" id="shRekap"></div>
+        </div>
+        <div>
+          <div class="sheet" id="shKelas"></div>
+          <div class="sheet" id="shAlpa"></div>
+          <div class="sheet" id="shJurnal"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    var TOKEN = null, D = null;
+    try { TOKEN = sessionStorage.getItem('tok_kepsek'); } catch (e) {}
+    $('#icDl').innerHTML = IK.dl;
+    $$('.sheet').forEach(function (s) { s.insertAdjacentHTML('afterbegin', lubang(4)); });
+
+    $('#fLogin').addEventListener('submit', function (e) {
+      e.preventDefault(); var b = $('#btnLogin'); b.disabled = true;
+      rpc('masukAdmin', e.target.password.value).then(function (t) { TOKEN = t; try { sessionStorage.setItem('tok_kepsek', t); } catch (x) {} return muat(); })
+        .catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
+    });
+    $('#btnKeluar').onclick = function () { try { sessionStorage.removeItem('tok_kepsek'); } catch (x) {} location.reload(); };
+    function gagal(e) { toast(e.message, true); if (/Sesi/.test(e.message)) { $('#vApp').hidden = true; $('#vLogin').hidden = false; } }
+    function isi(id, h) { $(id).innerHTML = lubang(4) + h; }
+
+    function muat() {
+      return rpc('getDashboard', TOKEN, $('#dari').value, $('#sampai').value).then(function (d) {
+        D = d; $('#vLogin').hidden = true; $('#vApp').hidden = false;
+        $('#dari').value = d.dari; $('#sampai').value = d.sampai;
+        $('#hSek').textContent = d.sekolah + ' · TA ' + d.ta + ' · Semester ' + d.semester;
+        $('#stats').innerHTML = '<div class="sticky"><b>' + d.angka.keterisian + '%</b><span>jurnal terisi (' + esc(tgl(d.dari)) + ' - ' + esc(tgl(d.sampai)) + ')</span></div><div class="sticky"><b>' + (d.angka.hadirHariIni == null ? '-' : d.angka.hadirHariIni + '%') + '</b><span>kehadiran siswa hari ini</span></div>' +
+          '<div class="sticky"><b>' + d.angka.jurnalHariIni + '</b><span>jurnal ditulis hari ini</span></div><div class="sticky"><b>' + d.angka.guru + ' / ' + d.angka.siswa + '</b><span>guru / siswa aktif</span></div>';
+        isi('#shBelum', '<h2>Belum isi jurnal hari ini</h2><div class="muted" style="font-size:13px;margin-bottom:6px">Jam pelajaran yang sudah lewat tapi jurnalnya kosong.</div>' + (d.belumHariIni.length ? d.belumHariIni.map(function (b) {
+          var pesan = 'Assalamualaikum ' + b.nama + ', pengingat dari kepala sekolah: jurnal ' + b.kelas + ' (' + b.mapel + ') jam ke-' + b.jam + ' hari ini belum diisi. Terima kasih.';
+          return '<div class="ln row"><span><b>' + esc(b.nama) + '</b><br><span class="muted" style="font-size:13px">' + esc(b.kelas) + ' · ' + esc(b.mapel) + ' · jam ' + esc(b.jam) + ' (' + esc(b.waktu) + ')</span></span>' + (b.hp ? '<a class="btn line sm" target="_blank" href="https://wa.me/' + esc(b.hp) + '?text=' + encodeURIComponent(pesan) + '">' + IK.msg + 'Ingatkan</a>' : '') + '</div>';
+        }).join('') : '<div class="ln"><span class="circ ok">semua lengkap</span></div>'));
+        isi('#shGuru', '<h2>Keterisian jurnal per guru</h2>' + d.guru.map(function (g) {
+          var p = g.persen == null ? 0 : g.persen, cls = p >= 85 ? '' : p >= 60 ? 'mid' : 'low';
+          return '<div class="gr"><span class="nm"><b>' + esc(g.nama) + '</b><small>' + esc(g.mapel) + ' · ' + g.isi + '/' + g.wajib + ' jam · terakhir ' + esc(g.terakhir ? tgl(g.terakhir) : '-') + '</small></span><span class="bar"><i class="' + cls + '" style="width:' + p + '%"></i></span><span class="pct ' + (p < 60 ? 'redpen' : '') + '">' + (g.persen == null ? '-' : p + '%') + '</span></div>';
+        }).join('') + '<div style="margin-top:12px"><button class="btn line sm" id="btnPin">' + IK.key + 'Atur PIN guru</button></div>');
+        $('#btnPin').onclick = function () {
+          var nip = prompt('NIP guru:'); if (!nip) return; var pin = prompt('PIN baru (4-6 angka):'); if (!pin) return;
+          rpc('aturPin', TOKEN, nip.trim(), pin).then(function (r) { toast('PIN ' + r.nama + ' diganti.'); }).catch(gagal);
+        };
+        isi('#shKelas', '<h2>Kehadiran per kelas</h2>' + d.kelas.map(function (k) {
+          return '<div class="kel"><div class="t"><b>' + esc(k.kelas) + ' <span class="muted" style="font-weight:400;font-size:13px">' + k.siswa + ' siswa</span></b><span class="pct">' + (k.persen == null ? '-' : k.persen + '%') + '</span></div>' +
+            '<div class="who">' + (k.tidakHadir.length ? k.tidakHadir.map(function (t) { return '<span class="pill ' + esc(t.status) + '">' + esc(t.status) + ' · ' + esc(t.nama) + '</span>'; }).join('') : '<span class="muted" style="font-size:13px">hari ini hadir semua / belum ada jurnal</span>') + '</div></div>';
+        }).join(''));
+        isi('#shAlpa', '<h2>Perlu perhatian</h2><div class="muted" style="font-size:13px;margin-bottom:6px">Siswa dengan alpa 2 jam pelajaran atau lebih di periode ini.</div>' + (d.alpa.length ? d.alpa.map(function (a) { return '<div class="ln row"><span>' + esc(a.nama) + ' <span class="muted">' + esc(a.kelas) + '</span></span><span class="circ no">' + a.alpa + 'x alpa</span></div>'; }).join('') : '<div class="ln muted">Tidak ada.</div>'));
+        isi('#shJurnal', '<h2>Jurnal terbaru</h2>' + (d.jurnal.length ? d.jurnal.slice(0, 14).map(function (j) {
+          return '<div class="jr"><span class="muted">' + esc(tglHari(j.tanggal)) + '<br>jam ' + esc(j.jam) + '</span><span><b>' + esc(j.kelas) + ' · ' + esc(j.mapel) + '</b> <span class="muted">' + esc(j.guru) + '</span><div class="m">' + esc(j.materi) + '</div><span class="muted" style="font-size:13px">' + esc(j.kegiatan) + ' · hadir ' + j.hadir + '</span></span></div>';
+        }).join('') : '<div class="ln muted">Belum ada jurnal di periode ini.</div>'));
+        var opsi = d.kelasMapel.map(function (k) { var p = k.split('|'); return '<option value="' + esc(k) + '">' + esc(p[0]) + ' · ' + esc(p[1]) + '</option>'; }).join('');
+        isi('#shRekap', '<h2>Rekap nilai &amp; kehadiran</h2><div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:10px"><label class="field" style="flex:1;min-width:200px"><span>Kelas &amp; mapel</span><select class="input" id="km">' + opsi + '</select></label><button class="btn line sm" id="btnRk">Tampilkan</button><button class="btn line sm" id="btnRkCsv">' + IK.dl + 'CSV</button></div><div id="rk"></div>');
+        $('#btnRk').onclick = rekap; $('#km').onchange = rekap;
+        $('#btnRkCsv').onclick = function () { var p = $('#km').value.split('|'); rpc('eksporRekap', TOKEN, p[0], p[1]).then(function (c) { unduh(c, 'rekap-' + p[0] + '-' + p[1] + '.csv'); }).catch(gagal); };
+        rekap();
+      }).catch(gagal);
+    }
+    function rekap() {
+      var p = $('#km').value.split('|');
+      rpc('getRekapAdmin', TOKEN, p[0], p[1]).then(function (R) {
+        $('#rk').innerHTML = '<div class="muted" style="font-size:13px">' + R.pertemuan + ' pertemuan · KKM ' + R.kkm + '</div><div class="tblwrap"><table class="tbl"><tr><th>Nama</th><th>% hadir</th><th>A</th>' + Object.keys(R.bobot).map(function (k) { return '<th>' + k + '</th>'; }).join('') + '<th>Akhir</th></tr>' +
+          R.siswa.map(function (s) { return '<tr><td>' + esc(s.nama) + '</td><td>' + (s.persen == null ? '-' : s.persen) + '</td><td' + (s.hadir.A >= 2 ? ' class="redpen"' : '') + '>' + s.hadir.A + '</td>' + Object.keys(R.bobot).map(function (k) { var v = s.nilai[k]; return '<td class="n' + (v != null && v < R.kkm ? ' low' : '') + '">' + (v == null ? '' : String(v).replace('.', ',')) + '</td>'; }).join('') + '<td class="n' + (s.akhir != null && s.akhir < R.kkm ? ' low' : '') + '">' + (s.akhir == null ? '-' : String(s.akhir).replace('.', ',')) + '</td></tr>'; }).join('') + '</table></div>';
+      }).catch(gagal);
+    }
+    $('#btnMuat').onclick = muat;
+    $('#btnCsv').onclick = function () { rpc('eksporJurnal', TOKEN, $('#dari').value, $('#sampai').value).then(function (c) { unduh(c, 'jurnal-' + $('#dari').value + '.csv'); }).catch(gagal); };
+    if (TOKEN) muat();
+  </script>
+</body>
+</html>
